@@ -1,0 +1,79 @@
+<% layout("./layouts/boilerplate.ejs") -%>
+<body>
+    <div class="row">
+        <div class="col-8 offset-2">
+            <h3><%=lists.title%></h3>
+        </div>
+    <div class="card col-6 offset-2 listing-card">
+        <img src="<%= lists.image%>" class="card-img-top show-img" alt="listingimage">
+        <div class="card-body">
+          <p class="card-text">Owned by <i><%=lists.owner.username%></i></p> 
+          <p class="card-text"><%=lists.description%> </p>
+          <p class="card-text"> &#8360; <%=lists.price.toLocaleString("en-IN")%>/night </p>
+          <p class="card-text"> <%=lists.location%> </p>
+          <p class="card-text"><%=lists.country%> </p>
+    </div>
+    <% if(currentUser && currentUser._id.equals(lists.owner._id)) {%>
+        <div class="row">
+      <div class="col-5">
+        <form method="get" action="/listings/<%= lists.id%>/edit">
+            <button class="btn btn-red">Edit List</button>
+        </form>
+      </div>
+    
+        
+      <div class="col-5 offset-2 ">
+        <form method="post" action="/listings/<%=lists.id%>?_method=DELETE">
+            <button class="btn btn-dark">Delete List</button>
+        </form>
+      </div>
+    </div>
+    <%}%>
+      <hr>
+        <div class="  mt-3 mb-3">
+          <h4>Leave a review</h4>
+          <% if(currentUser) {%>
+          <form method="POST"  action="/listings/<%=lists.id%>/reviews " class="needs-validation" novalidate>
+            <div class="mb-3 mt-3">
+              <label for="rating" class="form-label">Rating</label>
+              <input type="range" name="review[rating]" id="rating" max="5" min="1" class="form-range">
+            </div>
+            <div class="mb-3 mt-3">
+              <label for="comment">Comment</label>
+              <textarea type="text" name="review[comment]" id="comment" required rows="5"placeholder="very good" cols="30" class="form-control mb-3"></textarea>
+              <div class="invalid-feedback">Please add some comments for review</div>
+            </div>
+            <button class="btn btn-outline-dark">Submit</button>
+          </form>
+        <%}%>
+            
+
+        </div>
+        <hr>
+        <div>
+          <p><b>All Reviews</b></p>
+          
+            <div class="row">
+              <% for(rev of lists.reviews) {%>
+              <div class="card col-6  p-2 mb-3">
+                <div class="card-body">
+                  <h5 class="card-title"><% rev.author.username%></h5>
+                  <p class="card-text"><%= rev.comment %></p>
+                  <p class="card-text"><%= rev.rating %> Stars</p>
+                  <%if(currentUser &&currentUser.id===rev.author.id) {%>
+                  <form method="POST" action="/listings/<%=lists.id%>/reviews/<%=rev.id%>?_method=DELETE">
+                    <button class="btn btn-dark">Delete</button>
+                  </form>
+                  <%}%>
+                </div>
+            </div >
+            <% } %>
+            
+
+            </div>
+            
+        </div>
+   
+</div>
+</div>
+</body>
